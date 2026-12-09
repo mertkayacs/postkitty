@@ -58,7 +58,7 @@ Keep a pull request to one topic, and say in it what you ran and what you saw.
 
 ## Add a platform
 
-The steps are in [docs/architecture.md](docs/architecture.md#platform-data-and-how-to-add-a-platform). In short: add the platform to `data/platforms.yaml` with a source for every limit, run `python docs/build_platforms.py` to rebuild [docs/platforms.md](docs/platforms.md), and run the tests.
+The steps are in [docs/architecture.md](docs/architecture.md#platform-data-and-how-to-add-a-platform). In short: add the platform to `data/platforms.yaml` with a source for every limit, run `python docs/build_platforms.py` to rebuild [docs/platforms.md](docs/platforms.md), and run the tests. To see which checks are getting old, run `python docs/build_platforms.py --stale 90`; it lists every limit whose `checked_on` date is older than the given number of days, with its platform, key and source URL.
 
 ## Releases and the Hermes catalog
 

@@ -1,5 +1,7 @@
 """Write docs/platforms.md from data/platforms.yaml. Run from the repo root: python docs/build_platforms.py"""
 
+import argparse
+import datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -75,8 +77,36 @@ def row(where: str, key: str, spec: dict) -> str:
     return f"| {where} | {label} | {show(key, spec)} | {enforced} | {spec.get('checked_on', '')} | {source} |"
 
 
-def main() -> None:
-    data = YAML(typ="safe").load((ROOT / "data" / "platforms.yaml").read_text(encoding="utf-8"))
+def load_platforms() -> dict:
+    return YAML(typ="safe").load((ROOT / "data" / "platforms.yaml").read_text(encoding="utf-8"))
+
+
+def stale_rows(data: dict, days: int, today: datetime.date | None = None) -> list[str]:
+    """Every limit whose ``checked_on`` is older than `days`, oldest first.
+
+    Each line carries the platform, the key, the check date and the source URL.
+    """
+    cutoff = (today or datetime.date.today()) - datetime.timedelta(days=days)
+    old: list[tuple[datetime.date, str]] = []
+    for name, platform in data["platforms"].items():
+        limits = list(platform.get("text", {}).items())
+        for target_id, target in platform["targets"].items():
+            limits += [(f"{target_id} {key}", spec) for key, spec in target.items()
+                       if key not in ("kind", "width", "height")]
+        for key, spec in limits:
+            checked = str(spec.get("checked_on") or "")
+            try:
+                when = datetime.date.fromisoformat(checked)
+            except ValueError:
+                continue
+            if when < cutoff:
+                old.append((when, f"{name} {key}: checked_on {checked}, source {spec.get('source_url', '')}"))
+    old.sort()
+    return [line for _, line in old]
+
+
+def build() -> None:
+    data = load_platforms()
     out = [INTRO]
     for name, platform in data["platforms"].items():
         out += [f"## {platform['label']}", "", HEADER, "|---|---|---|---|---|---|"]
@@ -89,6 +119,17 @@ def main() -> None:
             out += [row("", key, spec) for key, spec in target.items() if key not in ("kind", "width", "height")]
         out.append("")
     (ROOT / "docs" / "platforms.md").write_text("\n".join(out), encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="build_platforms.py")
+    parser.add_argument("--stale", type=int, metavar="DAYS",
+                        help="print every limit whose checked_on is older than DAYS, then exit")
+    args = parser.parse_args()
+    if args.stale is not None:
+        print("\n".join(stale_rows(load_platforms(), args.stale)))
+        return
+    build()
 
 
 if __name__ == "__main__":
