@@ -292,6 +292,22 @@ class TestFit:
         assert fold == family * 17 and len(fold) <= 125
         assert c.fit("instagram", "e\u0301" * 100).fold == "e\u0301" * 62
 
+    @pytest.mark.parametrize("text, expected", [
+        ("\u4f60" * 280, "\u4f60" * 140),
+        ("\U0001f468\u200d\U0001f469\u200d\U0001f467" * 141,
+         "\U0001f468\u200d\U0001f469\u200d\U0001f467" * 140),
+        ("a" * 279 + "\U0001f600", "a" * 279),
+        ("a" * 279 + "e\u0301" + "b", "a" * 279 + "e\u0301"),
+        ("https://example.com/" + "a" * 400, "https://example.com/" + "a" * 400),
+        ("https://example.com/" + "a" * 400 + " " + "\u4f60" * 200,
+         "https://example.com/" + "a" * 400),
+    ])
+    def test_x_fold_uses_weighted_length(self, text, expected):
+        report = c.fit("x", text, split_threads=False)
+        assert report.fold == expected
+        assert report.fold_chars == c.x_weighted_length(report.fold)
+        assert report.fold_chars <= report.fold_limit == 280
+
     def test_fold_of_a_platform_without_a_fold_is_its_whole_limit(self):
         report = c.fit("youtube", "a" * 150)
         assert (report.fold_limit, report.fold_chars) == (100, 100)

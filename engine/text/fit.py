@@ -492,12 +492,43 @@ _FOLD_LIMITS = {
 }
 
 
+def _fold_x(text: str, limit: int) -> str:
+    """Cut at a grapheme boundary using the same weighted count as X."""
+    if x_weighted_length(text) <= limit:
+        return text
+    import regex
+
+    # A complete URL can weigh less than one of its partial prefixes.
+    # Only consider cuts outside recognized URLs.
+    spans = iter(_url_spans(text))
+    span = next(spans, None)
+    cut = ""
+    for cluster in regex.finditer(r"\X", text):
+        end = cluster.end()
+        while span is not None and end >= span[1]:
+            span = next(spans, None)
+        if span is not None and span[0] < end:
+            continue
+        prefix = text[:end]
+        if x_weighted_length(prefix) > limit:
+            break
+        cut = prefix
+    if " " in cut:
+        prefix = cut.rsplit(" ", 1)[0]
+        if x_weighted_length(prefix) <= limit:
+            cut = prefix
+    return cut
+
+
 def fold_for(platform: str, text: str) -> tuple[str, int, int]:
     """Return (shown text, shown length, fold limit) for the advisory fold note.
 
     The cut falls on a space when there is one, and never inside an emoji or an accented letter.
     """
     limit = _FOLD_LIMITS.get(platform) or rules_for(platform).limit
+    if platform == "x":
+        cut = _fold_x(text, limit)
+        return cut, x_weighted_length(cut), limit
     if len(text) <= limit:
         return text, len(text), limit
     import regex
