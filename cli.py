@@ -54,7 +54,7 @@ def run(args: argparse.Namespace) -> int:
                 return _check(args)
             if sub == "make":
                 return _make(args)
-    except (ValueError, KeyError, FileNotFoundError, probe.ProbeError, pipeline.Unavailable, models.ModelUnavailable) as exc:
+    except (ValueError, KeyError, OSError, probe.ProbeError, pipeline.Unavailable, models.ModelUnavailable) as exc:
         print(f"postkitty: {tools.message(exc)}", file=sys.stderr)
         return 2
     print(USAGE)
