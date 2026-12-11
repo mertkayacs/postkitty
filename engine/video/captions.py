@@ -43,11 +43,14 @@ class Captions:
 
 
 def _seconds(raw: str, name: str) -> float:
-    match = _TIME.fullmatch(raw.strip())
+   cleaned = raw.strip()
+    match = _TIME.fullmatch(cleaned)
     if match is None:
-        raise ValueError(f"{name}: cannot read the caption time {raw.strip()!r}; use 00:00:01,000 or 00:01.000")
+        raise ValueError(f"{name}: cannot read the caption time {cleaned)!r}; use 00:00:01,000 or 00:01.000")
     hours, minutes, seconds, fraction = match.groups()
-    return int(hours or 0) * 3600 + int(minutes) * 60 + int(seconds) + float(f"0.{fraction or 0}")
+   if int(minutes) > 59 or int(seconds) > 59:
+       raise ValueError(f"{name}: cannot read the caption time {cleaned!r}; use 00:00:01,000 or 00:01.000")
+   return int(hours or 0) * 3600 + int(minutes) * 60 + int(seconds) + float(f"0.{fraction or 0}")
 
 
 def _parse(text: str, name: str) -> list[tuple[float, float, str]]:
