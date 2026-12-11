@@ -15,7 +15,7 @@ description: 'One post in, every platform out. Fixes and rewrites your draft for
 maintainer: mertkayacs
 tier: community
 category: tools
-version: "1.0.1"  # x-release-please-version
+version: "1.1.0"  # x-release-please-version
 requires_hermes: ">=0.22.7"
 docs_url: https://postkitty.mertkayacs.com
 image: https://raw.githubusercontent.com/mertkayacs/postkitty/__COMMIT__/docs/banner.png

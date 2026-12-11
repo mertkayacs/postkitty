@@ -2,6 +2,33 @@
 
 All notable changes to postkitty are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0](https://github.com/mertkayacs/postkitty/compare/v1.0.1...v1.1.0) (2026-12-11)
+
+
+### Features
+
+* **docs:** list stale platform checks with --stale ([#13](https://github.com/mertkayacs/postkitty/issues/13)) ([02828b8](https://github.com/mertkayacs/postkitty/commit/02828b8b599dd2334b48e8ad5bc9f268996e6f42))
+
+
+### Bug Fixes
+
+* **text:** count x fold previews by weighted length ([#20](https://github.com/mertkayacs/postkitty/issues/20)) ([9e022ed](https://github.com/mertkayacs/postkitty/commit/9e022ed15a96fbc466dedbb84d9de24760c87c69))
+
+
+### Reverts
+
+* **deps:** restore the ruamel-yaml range until the plugin manifest matches ([1b50594](https://github.com/mertkayacs/postkitty/commit/1b505943b0247c5d39ff507f58ec8a0b77a5fce6))
+
+
+### Documentation
+
+* **contributing:** add the check to run after a catalog pin merges ([dd23105](https://github.com/mertkayacs/postkitty/commit/dd23105856edd1a16d819264806e23c8c9058e91))
+* **contributing:** explain how to claim an issue ([#29](https://github.com/mertkayacs/postkitty/issues/29)) ([9254f29](https://github.com/mertkayacs/postkitty/commit/9254f2945067c559efdc266947b8512d1cdd988d))
+* **contributing:** point new contributors to open issues ([3ac2a0b](https://github.com/mertkayacs/postkitty/commit/3ac2a0b4caa9852ab4f81e89fcec0db2e7b93e08))
+* **readme:** add CI badge, good first issue pointer and cross-links ([d0c3ced](https://github.com/mertkayacs/postkitty/commit/d0c3ced572d4340b632dffa8dc5daba4ea3dc9c0))
+* **readme:** show contributor avatars under the intro ([97a1ddb](https://github.com/mertkayacs/postkitty/commit/97a1ddbe14c69796501991f043476540256a1fa0))
+* **troubleshooting:** explain the catalog error on Hermes 0.23.0 and older ([69991d8](https://github.com/mertkayacs/postkitty/commit/69991d8f1c7d6f86a9e90379043797f91739f210))
+
 ## [1.0.1] - 2026-11-11
 
 ### Fixed
