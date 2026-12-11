@@ -122,7 +122,15 @@ class TestOtherUnits:
         text = "#one #two @a @b. mail me@site.com C# ##x"
         assert c.count_hashtags(text) == 2
         assert c.count_mentions(text) == 2
-
+        
+    def test_url_fragments_are_not_counted_as_hashtags(self):
+       text = "#before https:/example.com/docs/#section #after"
+       assert c.count_hashtags(text) == 2
+       assert c.count_hashtags("https://example.com/docs/#install") == 0
+       fit_text = "https://example.com/docs/#install #a #b #c #d #e"
+       assert c.text_stats(fit_text)["hashtags"] == 5
+       assert c.fit("instagram", fit_text).ok
+        
     def test_text_stats(self):
         stats = c.text_stats("Hi #tag @who https://example.com")
         assert stats["hashtags"] == 1 and stats["mentions"] == 1 and stats["urls"] == 1
