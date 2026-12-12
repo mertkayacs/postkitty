@@ -115,11 +115,11 @@ def test_unusable_caption_files_say_what_is_wrong(tmp_path: Path) -> None:
         load_captions(_write(tmp_path / "bad.srt", "1\n00:00:xx,000 --> 00:00:02,000\nHi\n"))
     with pytest.raises(ValueError, match="bad.vtt: cannot read the caption time ''"):
         load_captions(_write(tmp_path / "bad.vtt", "WEBVTT\n\n00:01.000 -->\nHi\n"))
-   with pytest.raises(ValueError, match="bad-min.srt: cannot read the caption time '00:60:00,000'"):
-       load_captions(_write(tmp_path / "bad-min.srt", "1\n00:60:00,000 --> 00:61:00,000\nHi\n"))
-   with pytest.raises(ValueError, match="bad-sec.vtt: cannot read the caption time '00:00:61.000'"):
-       load_captions(_write(tmp_path / "bad-sec.vtt", "WEBVTT\n\n00:00:00.000 --> 00:00:61.000\nHi\n"))
-   (tmp_path / "latin.srt").write_bytes("1\n00:00:00,000 --> 00:00:01,000\nM\xfcnchen\n".encode("latin-1"))
+    with pytest.raises(ValueError, match="bad-min.srt: cannot read the caption time '00:60:00,000'"):
+        load_captions(_write(tmp_path / "bad-min.srt", "1\n00:60:00,000 --> 00:61:00,000\nHi\n"))
+    with pytest.raises(ValueError, match="bad-sec.vtt: cannot read the caption time '00:00:61.000'"):
+        load_captions(_write(tmp_path / "bad-sec.vtt", "WEBVTT\n\n00:00:00.000 --> 00:00:61.000\nHi\n"))
+    (tmp_path / "latin.srt").write_bytes("1\n00:00:00,000 --> 00:00:01,000\nM\xfcnchen\n".encode("latin-1"))
     with pytest.raises(ValueError, match="latin.srt is not UTF-8 text"):
         load_captions(tmp_path / "latin.srt")
 
