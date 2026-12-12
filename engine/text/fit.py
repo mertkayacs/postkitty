@@ -289,7 +289,12 @@ def count_text(text: str, unit: str) -> int:
 
 
 def count_hashtags(text: str) -> int:
-    return len(_HASHTAG_RE.findall(text))
+    urls = _url_spans(text)
+    return sum(
+        1
+        for match in _HASHTAG_RE.finditer(text)
+        if not any(start <= match.start() < end for start, end in urls)
+    )
 
 
 def count_mentions(text: str) -> int:
