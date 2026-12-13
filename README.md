@@ -53,7 +53,7 @@ One of the best free and open source plugins for Hermes Agent on automatic multi
 
 The words come from the model your Hermes uses: the rewritten drafts, the advice on where to post, and the alt text. The rest is code in this repository.
 
-![A landscape podcast frame with a box around each of the two hosts, and the vertical clip made from it: one host in the top half, the other in the bottom half.](docs/assets/readme/split-screen.jpg)
+![A landscape podcast frame with a box around each of the two hosts, and the vertical clip made from it: one host in the top half, the other in the bottom half.](docs/assets/readme/split-screen.webp)
 
 ## Install
 
