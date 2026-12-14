@@ -1,7 +1,7 @@
 ---
 name: postkitty
 description: Fix a draft and make checked files for every platform.
-version: 1.0.1  # x-release-please-version
+version: 1.1.0  # x-release-please-version
 author: Mert Kaya
 license: MIT
 metadata:
