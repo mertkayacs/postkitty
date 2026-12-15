@@ -19,7 +19,7 @@
   <a href="https://github.com/NousResearch/hermes-agent"><img alt="Hermes Agent plugin" src="https://img.shields.io/badge/Hermes%20Agent-plugin-1E2A44?style=flat-square"></a>
   <img alt="8 platforms" src="https://img.shields.io/badge/platforms-8-B9472E?style=flat-square">
   <a href="https://github.com/mertkayacs/postkitty"><img alt="GitHub stars" src="https://img.shields.io/github/stars/mertkayacs/postkitty?style=flat-square&logo=github&color=8A6D3B"></a>
-  <a href="https://github.com/EschatiaLabs/reach-totals"><img alt="Downloads across all platforms" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FEschatiaLabs%2Freach-totals%2Fmain%2Ftotals.json&query=%24.projects.postkitty.downloads&label=downloads&style=flat-square&color=8A6D3B"></a>
+  <a href="https://github.com/mertkayacs/postkitty/releases"><img alt="postkitty downloads from GitHub releases" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmertkayacs%2Fmertkayacs%2Fdata%2Ftotals.json&query=%24.projects.postkitty.byPlatform.githubReleases&label=downloads&style=flat-square&color=8A6D3B&logo=github&logoColor=white"></a>
 </p>
 
 <p align="center">
