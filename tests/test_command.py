@@ -1,8 +1,10 @@
 """The /postkitty slash command and the ``hermes postkitty`` terminal command, both without the model."""
 
 import argparse
+import os
 import re
 
+import pytest
 from PIL import Image
 from postkitty import cli, command, tools
 from postkitty.engine import platforms
@@ -76,6 +78,37 @@ def test_cli_make_reads_the_post_from_a_utf8_text_file(out_dir, tmp_path, capsys
     assert "x text" in out and "ready/x/post.txt" in out
     written = list(out_dir.glob("*/ready/x/post.txt"))
     assert len(written) == 1 and post in written[0].read_text(encoding="utf-8")
+
+
+def test_cli_make_reports_an_unreadable_text_file_without_a_traceback(out_dir, tmp_path, capsys):
+    assert cli.run(parse("make", "--text-file", str(tmp_path), "--platforms", "x")) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err.startswith("postkitty: ") and captured.err.count("\n") == 1
+
+
+@pytest.mark.skipif(os.name == "nt" or not hasattr(os, "geteuid") or os.geteuid() == 0, reason="POSIX permissions needed")
+def test_cli_make_reports_a_permission_denied_text_file_without_a_traceback(out_dir, tmp_path, capsys):
+    draft = tmp_path / "post.txt"
+    draft.write_text("not readable", encoding="utf-8")
+    draft.chmod(0o000)
+    try:
+        assert cli.run(parse("make", "--text-file", str(draft), "--platforms", "x")) == 2
+    finally:
+        draft.chmod(0o600)
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err.startswith("postkitty: ") and captured.err.count("\n") == 1
+
+
+def test_cli_make_keeps_missing_and_invalid_utf8_text_file_errors(out_dir, tmp_path, capsys):
+    invalid = tmp_path / "invalid.txt"
+    invalid.write_bytes(b"\xff")
+    for path in (tmp_path / "missing.txt", invalid):
+        assert cli.run(parse("make", "--text-file", str(path), "--platforms", "x")) == 2
+        captured = capsys.readouterr()
+        assert captured.out == ""
+        assert captured.err.startswith("postkitty: ") and captured.err.count("\n") == 1
 
 
 def test_cli_make_renders_every_target_with_the_layout_given(out_dir, tmp_path, capsys, stub_image_engine):
