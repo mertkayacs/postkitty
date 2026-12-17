@@ -2,6 +2,24 @@
 
 All notable changes to postkitty are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1](https://github.com/mertkayacs/postkitty/compare/v1.1.0...v1.1.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **cli:** report unreadable text files ([#25](https://github.com/mertkayacs/postkitty/issues/25)) ([873f912](https://github.com/mertkayacs/postkitty/commit/873f912da533d8a6523c2ae8768165dedf1bceb3))
+
+
+### Documentation
+
+* **readme:** add a live downloads badge from the reach-totals feed ([#35](https://github.com/mertkayacs/postkitty/issues/35)) ([c54df3b](https://github.com/mertkayacs/postkitty/commit/c54df3bad85d2a6c2b0150bb0a65251827df84f2))
+* **readme:** add sponsorship section ([3eb8d75](https://github.com/mertkayacs/postkitty/commit/3eb8d7550d9757f3da85c9e879aafb21d05b5dc6))
+* **readme:** describe the lab as an international lab based in Türkiye ([d86f5e0](https://github.com/mertkayacs/postkitty/commit/d86f5e037948ed6e26fe15c21b4eaa803df833e1))
+* **readme:** drop the downloads badge ([#37](https://github.com/mertkayacs/postkitty/issues/37)) ([5514125](https://github.com/mertkayacs/postkitty/commit/5514125171674cdeb9a78996fa3d33f4e4d41204))
+* **readme:** link the downloads badge to its platform ([#36](https://github.com/mertkayacs/postkitty/issues/36)) ([b947922](https://github.com/mertkayacs/postkitty/commit/b9479224ed004aa22b515312b802c7c7182c4237))
+* **readme:** say the lab is based in Türkiye ([95d7414](https://github.com/mertkayacs/postkitty/commit/95d7414a6e2a5388ec554c222e9595aa9581160c))
+* **readme:** shorten sponsorship note ([263aaa7](https://github.com/mertkayacs/postkitty/commit/263aaa78cd6137c52e07b365a1faf25f45f3d12a))
+
 ## [1.1.0](https://github.com/mertkayacs/postkitty/compare/v1.0.1...v1.1.0) (2026-12-14)
 
 
