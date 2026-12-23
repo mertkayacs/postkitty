@@ -47,7 +47,10 @@ def _seconds(raw: str, name: str) -> float:
     if match is None:
         raise ValueError(f"{name}: cannot read the caption time {raw.strip()!r}; use 00:00:01,000 or 00:01.000")
     hours, minutes, seconds, fraction = match.groups()
-    return int(hours or 0) * 3600 + int(minutes) * 60 + int(seconds) + float(f"0.{fraction or 0}")
+    mm, ss = int(minutes), int(seconds)
+    if mm > 59 or ss > 59:
+        raise ValueError(f"{name}: cannot read the caption time {raw.strip()!r}; minutes and seconds must be 0-59")
+    return int(hours or 0) * 3600 + mm * 60 + ss + float(f"0.{fraction or 0}")
 
 
 def _parse(text: str, name: str) -> list[tuple[float, float, str]]:
