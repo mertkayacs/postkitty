@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import asdict
 from pathlib import Path
 
 from . import tools
@@ -57,13 +58,20 @@ def targets_overview(filter_text: str = "") -> str:
     return targets(" ".join(names)) if names else OVERVIEW + targets()
 
 
+def _selected_platforms(filter_text: str) -> dict[str, platforms.PlatformSpec]:
+    want = {pipeline.ALIASES.get(w, w) for w in filter_text.lower().split()}
+    return {name: plat for name, plat in platforms.load_platforms().items() if not want or name in want}
+
+
+def targets_data(filter_text: str = "") -> dict:
+    """Platform and target specifications keyed by their names."""
+    return {"platforms": {name: asdict(plat) for name, plat in _selected_platforms(filter_text).items()}}
+
+
 def targets(filter_text: str = "") -> str:
     """Every target with its size and main limits, or only those of the platforms named."""
-    want = {pipeline.ALIASES.get(w, w) for w in filter_text.lower().split()}
     lines = []
-    for name, plat in platforms.load_platforms().items():
-        if want and name not in want:
-            continue
+    for plat in _selected_platforms(filter_text).values():
         limit = plat.text.get("limit")
         text = f"text {limit.value} {fit.unit_words(limit.unit)}" if limit else "no text limit"
         lines.append(f"{plat.label}: {text}")

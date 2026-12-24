@@ -173,6 +173,15 @@ hermes postkitty doctor
 
 A bad argument or a file that cannot be read exits with `2`.
 
+Add `--json` after any of the four subcommands for scripts, for example `hermes postkitty platforms tiktok --json`. It writes one JSON object to stdout, with the same exit codes as the text output. Runtime errors exit with `2` and write one `postkitty:` line to stderr. Invalid command syntax still prints the usual usage and error message.
+
+| Subcommand | JSON result |
+|---|---|
+| `make` | Scan `notes`, per-platform `text` results (including paths to text files), media `targets` with statuses and file paths, and the `job_dir`. |
+| `check` | The checked `file`, its `target`, the `pass` verdict, and `checks`. |
+| `platforms` | A `platforms` object keyed by platform name, with text limits and targets keyed by target id. |
+| `doctor` | The overall `ok` verdict, the checked `items`, and what `works`. |
+
 Options of `make`:
 
 | Option | Meaning |
