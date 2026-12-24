@@ -177,6 +177,19 @@ def test_alt_text_by_target_and_file(out_dir, text_job):
     assert set(manifest["alt_text"]) == {"x_image", "instagram_feed"}
 
 
+def test_updating_one_target_preserves_other_alt_text_on_the_same_platform(out_dir, text_job):
+    job = out_dir / text_job
+    story = "A green door.\nA brass handle."
+    call(tools.write, job=text_job, alt_text={"instagram_story": story, "instagram_feed": "Old.", "x_image": "Other."})
+    call(tools.write, job=text_job, alt_text={"instagram_feed": "New."})
+
+    manifest = json.loads((job / "manifest.json").read_text())["alt_text"]
+    assert manifest == {"instagram_story": story, "instagram_feed": "New.", "x_image": "Other."}
+    notes = (job / "ready/instagram/alt.txt").read_text()
+    assert sorted(notes.rstrip().split("\n\n")) == ["instagram_feed:\nNew.", f"instagram_story:\n{story}"]
+    assert (job / "ready/x/alt.txt").read_text() == "x_image:\nOther.\n"
+
+
 def test_alt_text_accepts_input_name_and_ready_path(out_dir, tmp_path, stub_image_engine):
     photo = tmp_path / "team.jpg"
     Image.new("RGB", (1600, 1200), "orange").save(photo)
