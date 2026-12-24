@@ -44,6 +44,10 @@ def run(args: argparse.Namespace) -> int:
         with tools.session(), pipeline.scoped(output_dir=getattr(args, "out", None)):
             sub = getattr(args, "postkitty_command", None)
             if sub == "platforms":
+                name = pipeline.ALIASES.get(args.name.lower(), args.name.lower())
+                if name and name not in command.platforms.load_platforms():
+                    print(f"postkitty: unknown platform {args.name!r}", file=sys.stderr)
+                    return 2
                 print(command.targets(args.name))
                 return 0
             if sub == "doctor":
