@@ -131,6 +131,15 @@ class TestOtherUnits:
         assert c.text_stats(fit_text)["hashtags"] == 5
         assert c.fit("instagram", fit_text).ok
 
+    def test_mentions_inside_urls_are_not_counted(self):
+        assert c.count_mentions("see https://example.com/@friend") == 0
+        assert c.count_mentions("see example.com/@friend") == 0
+        assert c.count_mentions("hello @friend") == 1
+        assert c.count_mentions("@a https://example.com/@b @c") == 2
+        links = " ".join(f"https://example.com/@user{n}" for n in range(21))
+        assert c.text_stats(links)["mentions"] == 0
+        assert c.fit("instagram", links).ok
+
     def test_text_stats(self):
         stats = c.text_stats("Hi #tag @who https://example.com")
         assert stats["hashtags"] == 1 and stats["mentions"] == 1 and stats["urls"] == 1
