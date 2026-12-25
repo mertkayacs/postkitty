@@ -155,6 +155,15 @@ def test_cli_make_gives_captions_to_video_targets_only(out_dir, capsys, monkeypa
     assert seen["overrides"] == {"x_image": {"layout": "pad"}, "tiktok": {"layout": "pad", "captions": "talk.srt"}}
 
 
+def test_cli_make_notes_captions_that_no_target_uses(out_dir, tmp_path, capsys, stub_image_engine):
+    photo = wide_photo(tmp_path, "team.jpg")
+    assert cli.run(parse("make", str(photo), "--platforms", "x", "--captions", "talk.srt")) == 0
+    notes = [line for line in capsys.readouterr().out.splitlines() if line.startswith("note:") and "captions" in line]
+    assert notes == ["note: --captions was not used, because captions apply to video targets only"]
+    assert cli.run(parse("make", str(photo), "--platforms", "x")) == 0
+    assert "note: --captions" not in capsys.readouterr().out
+
+
 def test_slash_check_keeps_the_backslashes_of_a_windows_path(out_dir):
     reply = command.handle(r"check C:\Users\me\clip.mp4 tiktok")
     assert r"C:\Users\me\clip.mp4" in reply
