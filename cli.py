@@ -115,8 +115,11 @@ def _make(args: argparse.Namespace) -> int:
                 state = "ready" if fits else f"over by {report['overflow']} {fit.unit_words(report['unit'])}"
                 print(f"{name + ' text':<20} {state:<10} {', '.join(report['files'])}")
             ready = ready and fits
+    planned = {plan["input"] for plan in scan["plan"]}
     override = {key: value for key in ("layout", "focus") if (value := getattr(args, key))}
     videos = {entry["id"] for entry in scan["inputs"] if entry["kind"] == "video"}
+    if args.captions and not videos & planned:
+        print("note: --captions was not used, because captions apply to video targets only")
     overrides = {}
     for plan in scan["plan"]:
         captions = {"captions": args.captions} if args.captions and plan["input"] in videos else {}
