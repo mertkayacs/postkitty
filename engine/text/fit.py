@@ -288,17 +288,21 @@ def count_text(text: str, unit: str) -> int:
     raise ValueError(f"unknown text unit {unit!r}")
 
 
-def count_hashtags(text: str) -> int:
+def _count_outside_urls(pattern: re.Pattern[str], text: str) -> int:
     urls = _url_spans(text)
     return sum(
         1
-        for match in _HASHTAG_RE.finditer(text)
+        for match in pattern.finditer(text)
         if not any(start <= match.start() < end for start, end in urls)
     )
 
 
+def count_hashtags(text: str) -> int:
+    return _count_outside_urls(_HASHTAG_RE, text)
+
+
 def count_mentions(text: str) -> int:
-    return len(_MENTION_RE.findall(text))
+    return _count_outside_urls(_MENTION_RE, text)
 
 
 def count_urls(text: str) -> int:
