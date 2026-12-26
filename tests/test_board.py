@@ -11,7 +11,7 @@ import subprocess
 from pathlib import Path
 
 from PIL import Image
-from postkitty.engine.board.board import layout_note, write_board
+from postkitty.engine.board.board import layout_note, status_tally, write_board
 
 CAP = 6 * 1024 * 1024
 
@@ -138,6 +138,13 @@ def _ready_files(job_dir: Path) -> list[str]:
     return out
 
 
+def test_status_tally_counts_each_skipped_target():
+    statuses = ["ready", "repaired", "advisory", "failed", "skipped", "skipped"]
+    assert status_tally([{"status": status} for status in statuses]) == {
+        "ready": 1, "repaired": 1, "advisory": 1, "failed": 1, "skipped": 2,
+    }
+
+
 def test_write_board_produces_all_deliverables(tmp_path):
     job_dir = tmp_path / "job"
     manifest = _manifest(job_dir)
@@ -155,6 +162,9 @@ def test_write_board_produces_all_deliverables(tmp_path):
 
     html = Path(paths["board"]).read_text(encoding="utf-8")
     inline_html = Path(paths["board_inline"]).read_text(encoding="utf-8")
+
+    for page in (html, inline_html):
+        assert '<span class="num">1</span><span class="lbl">skipped</span>' in page.split("</header>", 1)[0]
 
     # Injected markup must never appear raw; escaped form must be present.
     assert "<script>alert" not in html and "<script>alert" not in inline_html
