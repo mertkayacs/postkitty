@@ -168,7 +168,7 @@ hermes postkitty doctor
 |---|---|---|
 | `hermes postkitty make [FILES...]` | Scans the files, writes the text files, renders and checks every target, and prints one line per text and per target, then the job folder. | `0` when every text and every target is ready or repaired, `1` otherwise |
 | `hermes postkitty check FILE` | Checks a file against one target and prints the verdict. | `0` when the file passes, `1` when it fails |
-| `hermes postkitty platforms [name]` | Lists every target with its size and limits, or those of one platform. | `0` |
+| `hermes postkitty platforms [name]` | Lists every target with its size and limits, or those of one platform. | `0`, or `2` when the platform name is unknown |
 | `hermes postkitty doctor` | Prints the setup check. | `0` when everything is in place, `1` otherwise |
 
 A bad argument or a file that cannot be read exits with `2`.
