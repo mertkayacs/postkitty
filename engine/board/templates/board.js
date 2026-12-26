@@ -17,9 +17,18 @@
       area.style.position = "fixed";
       area.style.opacity = "0";
       document.body.appendChild(area);
-      area.select();
-      try { document.execCommand("copy"); done(); } catch (e) { show("Copy failed."); }
-      document.body.removeChild(area);
+      try {
+        area.select();
+        if (document.execCommand("copy") === true) {
+          done();
+        } else {
+          show("Copy failed.");
+        }
+      } catch (e) {
+        show("Copy failed.");
+      } finally {
+        document.body.removeChild(area);
+      }
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, fallback);
