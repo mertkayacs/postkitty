@@ -618,7 +618,7 @@ def build_card(target: dict, ctx: Ctx) -> str:
                   + esc(" ".join(str(c.get("message", "")) for c in hard)) + "</div>")
 
     bands = safe_area_bands(target)
-    toggle = ('<button type="button" class="btn tiny safe-toggle" data-toggle-safe-area>'
+    toggle = ('<button type="button" class="btn tiny safe-toggle" aria-pressed="false" data-toggle-safe-area>'
               'Show safe area</button>' if bands else "")
     note = layout_note(target.get("layout") or {})
     note_html = f'<p class="note">{esc(note)}</p>' if note else ""

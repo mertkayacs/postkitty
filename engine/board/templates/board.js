@@ -56,8 +56,9 @@
     if (button) {
       var area = button.closest(".stage").querySelector(".safe");
       if (area) {
-        area.classList.toggle("show");
-        button.textContent = area.classList.contains("show") ? "Hide safe area" : "Show safe area";
+        var shown = area.classList.toggle("show");
+        button.textContent = shown ? "Hide safe area" : "Show safe area";
+        button.setAttribute("aria-pressed", String(shown));
       }
     }
   });

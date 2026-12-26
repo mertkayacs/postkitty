@@ -6,10 +6,15 @@ covers every target status, then checks write_board's outputs.
 
 from __future__ import annotations
 
+import json
+import os
+import re
 import shutil
 import subprocess
+from html import unescape
 from pathlib import Path
 
+import pytest
 from PIL import Image
 from postkitty.engine.board.board import layout_note, status_tally, write_board
 
@@ -467,9 +472,81 @@ def test_safe_area_bands_come_from_the_platform_data(tmp_path):
 
     job_dir = tmp_path / "job"
     manifest = _manifest(job_dir)
-    html = Path(write_board(job_dir, manifest)["board"]).read_text(encoding="utf-8")
+    paths = write_board(job_dir, manifest)
     ids = {target.id for target in covered}
-    assert html.count("data-toggle-safe-area>") == sum(target["id"] in ids for target in manifest["targets"]) > 0
+    expected = sum(target["id"] in ids for target in manifest["targets"])
+    assert expected > 0
+    for key in ("board", "board_inline"):
+        html = Path(paths[key]).read_text(encoding="utf-8")
+        assert html.count("data-toggle-safe-area>") == expected
+        assert html.count('aria-pressed="false" data-toggle-safe-area>') == expected
+
+
+@pytest.mark.parametrize("key", ["board", "board_inline"])
+def test_safe_area_toggle_keeps_pressed_label_and_bands_in_sync(tmp_path, key):
+    # The generated board is standalone HTML. Use an installed browser when available,
+    # without adding a test or runtime dependency for contributors who have no browser.
+    names = (
+        "chromium", "chromium-browser", "google-chrome", "msedge",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    )
+    browser = None
+    for name in names:
+        found = shutil.which(name)
+        if found is None:
+            continue
+        if os.name != "nt":
+            # Some Linux images ship a launcher without the browser executable.
+            try:
+                if subprocess.run([found, "--version"], capture_output=True, timeout=5).returncode:
+                    continue
+            except (OSError, subprocess.TimeoutExpired):
+                continue
+        browser = found
+        break
+    if browser is None:
+        pytest.skip("Chrome or Edge is needed for the interactive board check")
+
+    job_dir = tmp_path / "job"
+    manifest = _manifest(job_dir)
+    reel = next(target for target in manifest["targets"] if target["id"] == "instagram_reel")
+    manifest["targets"].append({**reel, "id": "instagram_story"})
+    path = Path(write_board(job_dir, manifest)[key])
+    probe = path.with_name("probe-" + path.name)
+    script = """
+<script>
+const buttons = [...document.querySelectorAll("[data-toggle-safe-area]")];
+const snapshot = () => buttons.map(button => {
+  const area = button.closest(".stage").querySelector(".safe");
+  return [button.getAttribute("aria-pressed"), button.textContent,
+          area.classList.contains("show"), getComputedStyle(area).display !== "none"];
+});
+const states = [snapshot()];
+for (const button of buttons) {
+  button.click();
+  states.push(snapshot());
+  button.click();
+  states.push(snapshot());
+}
+document.body.dataset.safeAreaProbe = JSON.stringify(states);
+</script>
+"""
+    probe.write_text(path.read_text(encoding="utf-8").replace("</body>", script + "</body>"), encoding="utf-8")
+    flags = ["--headless=new", "--disable-gpu", "--no-first-run", "--disable-background-networking",
+             f"--user-data-dir={tmp_path / 'profile'}", "--dump-dom"]
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        flags.append("--no-sandbox")
+    run = subprocess.run([browser, *flags, probe.as_uri()], capture_output=True, check=True, timeout=30,
+                         text=True, encoding="utf-8", errors="replace")
+    result = re.search(r'data-safe-area-probe="([^"]*)"', run.stdout)
+    assert result is not None, run.stderr[-1000:]
+    hidden = ["false", "Show safe area", False, False]
+    shown = ["true", "Hide safe area", True, True]
+    assert json.loads(unescape(result[1])) == [
+        [hidden, hidden], [shown, hidden], [hidden, hidden], [hidden, shown], [hidden, hidden],
+    ]
 
 
 def _copy_card_tag_line(tmp_path: Path, text: str) -> str:
