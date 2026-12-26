@@ -99,8 +99,8 @@ def test_platforms_json_lists_target_limits_and_respects_filter(out_dir, capsys)
 
     assert run("platforms", "--json") == 0
     assert {"tiktok", "x"} <= read_result(capsys)["platforms"].keys()
-    assert run("platforms", "no-such-platform", "--json") == 0
-    assert read_result(capsys) == {"platforms": {}}
+    assert run("platforms", "no-such-platform", "--json") == 2
+    assert_error(capsys)
 
 
 def test_doctor_json_reports_checked_items_and_uses_report_exit_code(out_dir, capsys):

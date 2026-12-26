@@ -131,6 +131,11 @@ def test_cli_check_and_platforms(out_dir, tmp_path, capsys):
     assert capsys.readouterr().out.startswith("TikTok:")
     assert cli.run(parse("platforms")) == 0
     assert "Try saying" not in (listing := capsys.readouterr().out) and "tiktok: 1080x1920 video" in listing
+    assert cli.run(parse("platforms", "zzz")) == 2
+    captured = capsys.readouterr()
+    assert captured.out == "" and captured.err.startswith("postkitty:") and len(captured.err.splitlines()) == 1
+    assert cli.run(parse("platforms", "yt")) == 0
+    assert capsys.readouterr().out.startswith("YouTube")
     assert cli.run(parse()) == 2
 
 
