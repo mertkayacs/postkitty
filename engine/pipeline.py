@@ -705,9 +705,11 @@ def _write_alt(job: jobs.Job, manifest: dict, alt: dict) -> list[str]:
                 raise ValueError(f"alt text for {target_id} was given twice ({sources[target_id]!r} and {key!r}); keep one")
             sources[target_id] = key
             by_platform.setdefault(platform, {})[target_id] = str(text).strip()
-    manifest.setdefault("alt_text", {}).update({k: v for d in by_platform.values() for k, v in d.items()})
-    for platform, items in by_platform.items():
-        lines = "\n\n".join(f"{key}:\n{text}" for key, text in items.items())
+    merged = manifest.setdefault("alt_text", {})
+    for platform, updates in by_platform.items():
+        merged.update(updates)
+        target_ids = {target.id for target in platforms.get_platform(platform).targets.values()}
+        lines = "\n\n".join(f"{key}:\n{text}" for key, text in merged.items() if key in target_ids)
         (jobs.ready_dir(job, platform) / "alt.txt").write_text(lines + "\n", encoding="utf-8")
     return unknown
 
