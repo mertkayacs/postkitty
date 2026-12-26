@@ -1,4 +1,5 @@
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
@@ -44,6 +45,22 @@ def test_recommendation_limit_is_advisory(tmp_path):
     long = result(tmp_path, "s.mp4", width=1080, height=1920, duration=90.0, target="instagram_story")
     found = {c.id: c for c in checks.run_checks(long, target)}
     assert found["video.duration_max"].status == "advisory" and checks.hard_pass(list(found.values()))
+
+
+@pytest.mark.parametrize("suffix, expected", [
+    (".mts", "video"), (".m2ts", "video"), (".MTS", "video"), (".M2TS", "video"),
+    (".mp4", "video"), (".jpg", "image"),
+])
+def test_mixed_media_routes_by_suffix(tmp_path, suffix, expected):
+    target = platforms.get_target("instagram_story")
+    checkers = {kind: Mock(return_value=[]) for kind in ("image", "video")}
+    for kind, checker in checkers.items():
+        checks.register_checker(kind, checker)
+
+    media = result(tmp_path, "story" + suffix, target=target.id)
+    checks.run_checks(media, target)
+    checkers[expected].assert_called_once_with(media, target)
+    assert sum(checker.call_count for checker in checkers.values()) == 1
 
 
 def test_registered_checker_replaces_baseline(tmp_path):
