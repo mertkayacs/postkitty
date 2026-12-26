@@ -7,11 +7,9 @@ covers every target status, then checks write_board's outputs.
 from __future__ import annotations
 
 import json
-import os
 import re
 import shutil
 import subprocess
-from html import unescape
 from pathlib import Path
 
 import pytest
@@ -484,70 +482,28 @@ def test_safe_area_bands_come_from_the_platform_data(tmp_path):
 
 @pytest.mark.parametrize("key", ["board", "board_inline"])
 def test_safe_area_toggle_keeps_pressed_label_and_bands_in_sync(tmp_path, key):
-    # The generated board is standalone HTML. Use an installed browser when available,
-    # without adding a test or runtime dependency for contributors who have no browser.
-    names = (
-        "chromium", "chromium-browser", "google-chrome", "msedge",
-        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    )
-    browser = None
-    for name in names:
-        found = shutil.which(name)
-        if found is None:
-            continue
-        if os.name != "nt":
-            # Some Linux images ship a launcher without the browser executable.
-            try:
-                if subprocess.run([found, "--version"], capture_output=True, timeout=5).returncode:
-                    continue
-            except (OSError, subprocess.TimeoutExpired):
-                continue
-        browser = found
-        break
-    if browser is None:
-        pytest.skip("Chrome or Edge is needed for the interactive board check")
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is needed to exercise the generated board's JavaScript")
 
     job_dir = tmp_path / "job"
     manifest = _manifest(job_dir)
     reel = next(target for target in manifest["targets"] if target["id"] == "instagram_reel")
     manifest["targets"].append({**reel, "id": "instagram_story"})
     path = Path(write_board(job_dir, manifest)[key])
-    probe = path.with_name("probe-" + path.name)
-    script = """
-<script>
-const buttons = [...document.querySelectorAll("[data-toggle-safe-area]")];
-const snapshot = () => buttons.map(button => {
-  const area = button.closest(".stage").querySelector(".safe");
-  return [button.getAttribute("aria-pressed"), button.textContent,
-          area.classList.contains("show"), getComputedStyle(area).display !== "none"];
-});
-const states = [snapshot()];
-for (const button of buttons) {
-  button.click();
-  states.push(snapshot());
-  button.click();
-  states.push(snapshot());
-}
-document.body.dataset.safeAreaProbe = JSON.stringify(states);
-</script>
-"""
-    probe.write_text(path.read_text(encoding="utf-8").replace("</body>", script + "</body>"), encoding="utf-8")
-    flags = ["--headless=new", "--disable-gpu", "--no-first-run", "--disable-background-networking",
-             f"--user-data-dir={tmp_path / 'profile'}", "--dump-dom"]
-    if hasattr(os, "geteuid") and os.geteuid() == 0:
-        flags.append("--no-sandbox")
-    run = subprocess.run([browser, *flags, probe.as_uri()], capture_output=True, check=True, timeout=30,
-                         text=True, encoding="utf-8", errors="replace")
-    result = re.search(r'data-safe-area-probe="([^"]*)"', run.stdout)
-    assert result is not None, run.stderr[-1000:]
-    hidden = ["false", "Show safe area", False, False]
-    shown = ["true", "Hide safe area", True, True]
-    assert json.loads(unescape(result[1])) == [
+    html = path.read_text(encoding="utf-8")
+    # The fake DOM tracks the show class; the embedded CSS defines its visible effect.
+    assert re.search(r"\.safe\s*\{[^}]*\bdisplay:\s*none\s*;", html)
+    assert re.search(r"\.safe\.show\s*\{[^}]*\bdisplay:\s*block\s*;", html)
+
+    fixture = Path(__file__).resolve().parent / "fixtures" / "board_safe_area.cjs"
+    run = subprocess.run([node, str(fixture), str(path)], capture_output=True, text=True, timeout=10)
+    assert run.returncode == 0, run.stderr
+    hidden = ["false", "Show safe area", False]
+    shown = ["true", "Hide safe area", True]
+    assert json.loads(run.stdout) == [
         [hidden, hidden], [shown, hidden], [hidden, hidden], [hidden, shown], [hidden, hidden],
     ]
-
 
 def _copy_card_tag_line(tmp_path: Path, text: str) -> str:
     from postkitty.engine.board.board import Ctx, build_copy_card
