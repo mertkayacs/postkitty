@@ -16,7 +16,7 @@ from ..platforms import Spec, TargetSpec
 
 Status = Literal["pass", "fail", "advisory", "skipped"]
 
-_VIDEO_SUFFIXES = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi"}
+_VIDEO_SUFFIXES = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi", ".mts", ".m2ts"}
 
 
 @dataclass
