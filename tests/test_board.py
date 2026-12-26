@@ -572,3 +572,37 @@ def test_copy_card_counts_match_the_engine(tmp_path):
     line = _copy_card_tag_line(tmp_path, text)
     assert f"{count_hashtags(text)} hashtag" in line
     assert f"{count_mentions(text)} mention" in line
+
+
+@pytest.mark.parametrize(
+    ("clipboard", "result", "action", "message", "status", "native_calls", "fallback_calls"),
+    [
+        ("absent", "true", "copy", "Copied.", [], 0, 1),
+        ("absent", "false", "copy", "Copy failed.", [], 0, 1),
+        ("absent", "throw", "copy", "Copy failed.", [], 0, 1),
+        ("absent", "true", "adjust", "Copied. Paste it into your chat.", ["Copied to clipboard."], 0, 1),
+        ("absent", "false", "adjust", "Copy failed.", [], 0, 1),
+        ("absent", "throw", "adjust", "Copy failed.", [], 0, 1),
+        ("resolve", "throw", "copy", "Copied.", [], 1, 0),
+        ("reject", "true", "copy", "Copied.", [], 1, 1),
+        ("reject", "false", "copy", "Copy failed.", [], 1, 1),
+        ("reject", "throw", "copy", "Copy failed.", [], 1, 1),
+    ],
+)
+def test_clipboard_fallback_result(clipboard, result, action, message, status, native_calls, fallback_calls):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is needed to exercise the generated board's JavaScript")
+    tests = Path(__file__).resolve().parent
+    board_js = tests.parent / "engine" / "board" / "templates" / "board.js"
+    run = subprocess.run(
+        [node, str(tests / "fixtures" / "board_clipboard.cjs"), str(board_js), clipboard, result, action],
+        capture_output=True, text=True, check=True, timeout=10,
+    )
+    assert json.loads(run.stdout) == {
+        "messages": [message],
+        "status": status,
+        "nativeCalls": native_calls,
+        "fallbackCalls": fallback_calls,
+        "textareas": 0,
+    }
