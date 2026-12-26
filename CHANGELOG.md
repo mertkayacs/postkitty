@@ -2,6 +2,30 @@
 
 All notable changes to postkitty are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0](https://github.com/mertkayacs/postkitty/compare/v1.1.1...v1.2.0) (2026-12-26)
+
+
+### Features
+
+* **cli:** add json output to terminal commands ([#56](https://github.com/mertkayacs/postkitty/issues/56)) ([c814b51](https://github.com/mertkayacs/postkitty/commit/c814b5125cb0adb43c2dbe27a96179877f0cfd97))
+* **cli:** say when --captions was not used ([#61](https://github.com/mertkayacs/postkitty/issues/61)) ([b6c5eaa](https://github.com/mertkayacs/postkitty/commit/b6c5eaaa7fa97a716217f79a224e0f110ebcd78a))
+
+
+### Bug Fixes
+
+* **board:** count skipped targets in the review summary ([#66](https://github.com/mertkayacs/postkitty/issues/66)) ([cfb1b40](https://github.com/mertkayacs/postkitty/commit/cfb1b40ab72ed491539d6ac179b9317e6976b1aa))
+* **pipeline:** preserve sibling alt text when updating a target ([#55](https://github.com/mertkayacs/postkitty/issues/55)) ([d6b5bf7](https://github.com/mertkayacs/postkitty/commit/d6b5bf780007ed71a529874a114f001cc890ce69))
+* reject caption times above 59 ([#46](https://github.com/mertkayacs/postkitty/issues/46)) ([c3b52e3](https://github.com/mertkayacs/postkitty/commit/c3b52e32b01ef1f5e07bd1da30366c3aad9e2b89))
+* reject unknown platform names in platforms command ([#51](https://github.com/mertkayacs/postkitty/issues/51)) ([7d67f55](https://github.com/mertkayacs/postkitty/commit/7d67f55a1e7c48b2e9828aaeb110ed3288a281d5))
+* report unknown platform names in mixed slash commands ([#68](https://github.com/mertkayacs/postkitty/issues/68)) ([a05bf32](https://github.com/mertkayacs/postkitty/commit/a05bf32fb097b575edfd4b34e49f778e2da2ea2b))
+* **text:** do not count mentions inside URLs ([#62](https://github.com/mertkayacs/postkitty/issues/62)) ([4fee6e1](https://github.com/mertkayacs/postkitty/commit/4fee6e18033c0579ade1b856017fc38d522ea4df))
+* **verify:** route MTS and M2TS files to video checks for mixed targets ([#67](https://github.com/mertkayacs/postkitty/issues/67)) ([1701d44](https://github.com/mertkayacs/postkitty/commit/1701d4403ac430bb2b396dca28160d6d1c017f76))
+
+
+### Documentation
+
+* **contributing:** welcome big pull requests ([0737494](https://github.com/mertkayacs/postkitty/commit/0737494362ab2430f7f161723f6838a37267d74e))
+
 ## [1.1.1](https://github.com/mertkayacs/postkitty/compare/v1.1.0...v1.1.1) (2026-12-17)
 
 
