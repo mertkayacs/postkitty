@@ -646,7 +646,7 @@ def build_card(target: dict, ctx: Ctx) -> str:
 
 
 def status_tally(targets: list[dict]) -> dict[str, int]:
-    tally = {"ready": 0, "repaired": 0, "advisory": 0, "failed": 0}
+    tally = {"ready": 0, "repaired": 0, "advisory": 0, "failed": 0, "skipped": 0}
     for target in targets:
         status = effective_status(target)
         if status in tally:
@@ -676,12 +676,10 @@ def build_header(ctx: Ctx) -> str:
             f"job {manifest.get('job', '')}"]
     meta_text = " · ".join(m for m in meta if m.strip())
     chips = []
-    for key, label in (("ready", "ready"), ("repaired", "repaired"),
-                       ("advisory", "advisory"), ("failed", "failed")):
-        count = tally[key]
+    for key, count in tally.items():
         cls = "zero" if count == 0 else "bad" if key == "failed" else "ok" if key == "ready" else ""
         chips.append(f'<div class="chip {cls}"><span class="num">{count}</span>'
-                     f'<span class="lbl">{label}</span></div>')
+                     f'<span class="lbl">{key}</span></div>')
     path = str(ctx.job_dir.resolve())
     return (
         '<header class="header"><div class="wrap">'
