@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -238,11 +239,15 @@ def _video_info(path: Path, input_id: str, sha: str) -> InputInfo:
         width, height = height, width
 
     fps = _ratio(video.get("avg_frame_rate")) or _ratio(video.get("r_frame_rate"))
-    duration_raw = (data.get("format") or {}).get("duration") or video.get("duration")
-    try:
-        duration = float(duration_raw) if duration_raw is not None else None
-    except (TypeError, ValueError):
-        duration = None
+    duration = None
+    for raw_duration in ((data.get("format") or {}).get("duration"), video.get("duration")):
+        try:
+            value = float(raw_duration)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(value):
+            duration = value
+            break
 
     return InputInfo(
         id=input_id,

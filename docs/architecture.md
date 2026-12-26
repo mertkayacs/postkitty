@@ -80,6 +80,8 @@ flowchart TD
 
 Detections are stored by the SHA-256 of the file, so an unchanged file is detected once, across jobs too. A file that changed after the scan is refused with a message to scan again.
 
+Video probing uses the container duration when ffprobe supplies a number. It uses the video stream duration when the container duration is unavailable. Scanning still requires a positive duration.
+
 ## The job folder
 
 Each job gets a folder named from the date, the time and the first file, for example `20261111-0930-talk`. It sits in `./postkitty` in the session's working folder, or in the `output_dir` setting.

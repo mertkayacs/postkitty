@@ -1,3 +1,4 @@
+import json
 import shutil
 import subprocess
 
@@ -5,6 +6,7 @@ import pytest
 from PIL import Image
 
 from engine import probe
+from engine.video.scan import scan_video
 
 FFMPEG = shutil.which("ffmpeg")
 
@@ -90,6 +92,40 @@ def test_video_probe(tmp_path):
     assert (info.kind, info.width, info.height, info.has_audio) == ("video", 160, 90, True)
     assert info.fps == pytest.approx(10, abs=0.5) and info.duration == pytest.approx(1, abs=0.3)
     assert info.has_alpha is False
+
+
+@pytest.mark.parametrize(
+    ("container_duration", "stream_duration", "expected"),
+    [
+        ("N/A", "12.5", 12.5),
+        ("20", "12.5", 20.0),
+        (None, "12.5", 12.5),
+        ("Infinity", "12.5", 12.5),
+        ("0", "12.5", 0.0),
+        ("N/A", "N/A", None),
+        (None, None, None),
+    ],
+)
+def test_probe_video_duration(tmp_path, monkeypatch, container_duration, stream_duration, expected):
+    path = tmp_path / "clip.mp4"
+    path.touch()
+    metadata = {
+        "format": {} if container_duration is None else {"duration": container_duration},
+        "streams": [{"codec_type": "video", "width": 160, "height": 90, "duration": stream_duration}],
+    }
+    monkeypatch.setattr(probe.shutil, "which", lambda name: name)
+    monkeypatch.setattr(
+        probe,
+        "run_tool",
+        lambda command, **kwargs: subprocess.CompletedProcess(command, 0, stdout=json.dumps(metadata)),
+    )
+
+    info = probe.probe(path, "in1")
+
+    assert info.duration == expected
+    if expected is None or expected <= 0:
+        with pytest.raises(ValueError, match="video duration must be positive"):
+            scan_video(info, None, tmp_path)
 
 
 @pytest.mark.skipif(FFMPEG is None, reason="ffmpeg not installed")
