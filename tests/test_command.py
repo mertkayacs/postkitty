@@ -61,6 +61,18 @@ def test_slash_overview_lists_every_platform_and_only_commands_that_exist():
     assert command.handle("zzz") == "No matching platform."
 
 
+def test_slash_overview_reports_unknown_names_after_matching_platforms():
+    single = command.handle("x")
+    assert command.handle("x tictok") == single + "\nUnknown platforms: tictok."
+    assert command.handle("twitter tictok zzz tictok") == single + "\nUnknown platforms: tictok, zzz."
+    assert command.handle("tictok") == "No matching platform."
+    assert command.handle("twitter") == single
+    assert command.handle("platforms") == command.handle("")
+    # Terminal and structured platform listings do not include the slash command's warning.
+    assert command.targets("x tictok") == command.targets("x")
+    assert command.targets_data("x tictok") == command.targets_data("x")
+
+
 def test_cli_make_counts_the_text_as_given_and_exits_zero_when_everything_is_ready(out_dir, capsys):
     assert cli.run(parse("make", "--text", "Hello from the terminal", "--platforms", "x,bluesky")) == 0
     out = capsys.readouterr().out

@@ -55,7 +55,7 @@ def handle(raw_args: str = "", **kwargs) -> str:
 def targets_overview(filter_text: str = "") -> str:
     """What postkitty does, then every target; a platform name shows only that platform's targets."""
     names = [word for word in filter_text.lower().split() if word != "platforms"]
-    return targets(" ".join(names)) if names else OVERVIEW + targets()
+    return targets(" ".join(names), report_unknown=True) if names else OVERVIEW + targets()
 
 
 def _selected_platforms(filter_text: str) -> dict[str, platforms.PlatformSpec]:
@@ -68,10 +68,11 @@ def targets_data(filter_text: str = "") -> dict:
     return {"platforms": {name: asdict(plat) for name, plat in _selected_platforms(filter_text).items()}}
 
 
-def targets(filter_text: str = "") -> str:
+def targets(filter_text: str = "", *, report_unknown: bool = False) -> str:
     """Every target with its size and main limits, or only those of the platforms named."""
     lines = []
-    for plat in _selected_platforms(filter_text).values():
+    selected = _selected_platforms(filter_text)
+    for plat in selected.values():
         limit = plat.text.get("limit")
         text = f"text {limit.value} {fit.unit_words(limit.unit)}" if limit else "no text limit"
         lines.append(f"{plat.label}: {text}")
@@ -84,7 +85,15 @@ def targets(filter_text: str = "") -> str:
                 extras.append(f"up to {size / 1e9:g} GB" if size >= 1e9 else f"up to {size / 1e6:g} MB")
             kind = "photo or video" if t.kind == "image_or_video" else "photo" if t.kind == "image" else t.kind
             lines.append(f"  {t.id}: {t.width}x{t.height} {kind}" + (f" ({', '.join(extras)})" if extras else ""))
-    return "\n".join(lines) or "No matching platform."
+    if not lines:
+        return "No matching platform."
+    if report_unknown:
+        unknown = list(dict.fromkeys(
+            word for word in filter_text.lower().split() if pipeline.ALIASES.get(word, word) not in selected
+        ))
+        if unknown:
+            lines.append(f"Unknown platforms: {', '.join(unknown)}.")
+    return "\n".join(lines)
 
 
 def check_file(words: list[str]) -> str:
