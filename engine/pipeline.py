@@ -551,7 +551,6 @@ def scan(args: dict) -> dict:
             except Exception as exc:
                 notes.append(f"{info.id}: {exc}")
             entries.append(entry)
-        manifest["inputs"] = entries
         manifest["text"] = {"source": "scan", "chars": len(text)} if text else {}
         kinds = {i.kind for i in infos}
         targets = platforms.targets_for(kinds, wanted) if kinds else []
@@ -576,6 +575,9 @@ def scan(args: dict) -> dict:
             if chosen and len(same) > 1:  # one job makes each platform file from one photo and one video
                 notes.append(f"{len(same)} {word}s were given. Each platform file is made from one {word}, and this "
                              f"job uses {chosen.path.name}. Run postkitty once per {word} for the others.")
+        if not same_inputs:
+            _clear_replaced_alt(job, manifest, entries, plans)
+        manifest["inputs"] = entries
         # With other inputs every rendered target is stale; with the same ones, those no longer planned.
         _drop_targets(job, manifest, {plan["id"] for plan in plans} if same_inputs else set())
         jobs.write_json(job.work / "scan.json", {"targets": plans, "inputs": entries, "peek": peek, "notes": notes})
@@ -611,6 +613,38 @@ def _drop_targets(job: jobs.Job, manifest: dict, keep: set[str]) -> None:
             if entry.get(key):
                 (job.root / entry[key]).unlink(missing_ok=True)
     manifest["targets"] = kept
+
+
+def _clear_replaced_alt(job: jobs.Job, manifest: dict, inputs: list[dict], plans: list[dict]) -> None:
+    """Remove descriptions whose target's source changed, keeping descriptions of unchanged media."""
+    alt = manifest.get("alt_text") or {}
+    if not alt:
+        return
+    old_hashes = {item["id"]: item.get("sha256") for item in manifest.get("inputs", [])}
+    new_hashes = {item["id"]: item.get("sha256") for item in inputs}
+    old_plans = jobs.read_json(job.work / "scan.json").get("targets", []) if (job.work / "scan.json").is_file() else []
+    old_sources = {p["id"]: old_hashes.get(p.get("input")) for p in [*old_plans, *manifest.get("targets", [])]
+                   if p.get("input")}
+    new_sources = {p["id"]: new_hashes.get(p["input"]) for p in plans}
+    old_inputs = [SimpleNamespace(id=item["id"], kind=item["kind"]) for item in manifest.get("inputs", [])]
+    platforms_changed = set()
+    for target in list(alt):
+        source = old_sources.get(target)
+        if not source:
+            # A prior rescan may have removed this target from the plan while retaining its description.
+            try:
+                previous = advise.source_for(old_inputs, platforms.get_target(target))
+            except KeyError:
+                continue
+            source = old_hashes.get(previous.id) if previous else None
+        if not source:
+            continue
+        changed = new_sources[target] != source if target in new_sources else source not in new_hashes.values()
+        if changed:
+            del alt[target]
+            platforms_changed.add(platforms.platform_for_target(target))
+    for platform in platforms_changed:
+        _save_alt_file(job, platform, alt)
 
 
 def _image_peek(job: jobs.Job, info: probe.InputInfo) -> str:
@@ -715,10 +749,17 @@ def _write_alt(job: jobs.Job, manifest: dict, alt: dict) -> list[str]:
     merged = manifest.setdefault("alt_text", {})
     for platform, updates in by_platform.items():
         merged.update(updates)
-        target_ids = {target.id for target in platforms.get_platform(platform).targets.values()}
-        lines = "\n\n".join(f"{key}:\n{text}" for key, text in merged.items() if key in target_ids)
-        (jobs.ready_dir(job, platform) / "alt.txt").write_text(lines + "\n", encoding="utf-8")
+        _save_alt_file(job, platform, merged)
     return unknown
+
+
+def _save_alt_file(job: jobs.Job, platform: str, alt: dict[str, str]) -> None:
+    target_ids = {target.id for target in platforms.get_platform(platform).targets.values()}
+    lines = "\n\n".join(f"{key}:\n{text}" for key, text in alt.items() if key in target_ids)
+    if lines:
+        (jobs.ready_dir(job, platform) / "alt.txt").write_text(lines + "\n", encoding="utf-8")
+    else:
+        (job.ready / platform / "alt.txt").unlink(missing_ok=True)
 
 
 def _alt_matches(job: jobs.Job, manifest: dict, key: str) -> list[tuple[str, str]]:

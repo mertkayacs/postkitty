@@ -519,6 +519,72 @@ def test_rescan_with_new_inputs_drops_stale_targets_and_ready_media(out_dir, tmp
     assert call(tools.check, job=job)["targets"] == {}
 
 
+@pytest.mark.parametrize("remove_target", [False, True])
+def test_rescan_clears_alt_text_for_replaced_photo(out_dir, tmp_path, stub_image_engine, remove_target):
+    photo = tmp_path / "photo.jpg"
+    Image.new("RGB", (1600, 1200), "red").save(photo)
+    job = call(tools.scan, inputs=[str(photo)], platforms=["x"])["job"]
+    call(tools.make, job=job)
+    call(tools.write, job=job, alt_text={"x_image": "A red image."})
+    job_dir = out_dir / job
+    alt_file = job_dir / "ready/x/alt.txt"
+
+    call(tools.scan, job=job, inputs=[str(photo)], platforms=["x"])
+    assert "A red image." in alt_file.read_text()
+    if remove_target:
+        call(tools.scan, job=job, inputs=[str(photo)], platforms=["instagram_feed"])
+        assert "A red image." in alt_file.read_text()
+    Image.new("RGB", (1600, 1200), "blue").save(photo)
+    call(tools.scan, job=job, inputs=[str(photo)], platforms=["x"])
+
+    manifest = json.loads((job_dir / "manifest.json").read_text())
+    assert "x_image" not in manifest.get("alt_text", {})
+    assert not alt_file.exists() or "A red image." not in alt_file.read_text()
+
+
+def test_rescan_clears_alt_when_another_photo_becomes_the_source(out_dir, tmp_path, stub_image_engine):
+    first, second = tmp_path / "first.jpg", tmp_path / "second.jpg"
+    Image.new("RGB", (800, 600), "red").save(first)
+    Image.new("RGB", (800, 600), "blue").save(second)
+    job = call(tools.scan, inputs=[str(first), str(second)], platforms=["x"])["job"]
+    call(tools.write, job=job, alt_text={"x_image": "A red image."})
+
+    call(tools.scan, job=job, inputs=[str(second), str(first)], platforms=["x"])
+
+    manifest = json.loads((out_dir / job / "manifest.json").read_text())
+    assert "x_image" not in manifest.get("alt_text", {})
+    assert not (out_dir / job / "ready/x/alt.txt").exists()
+
+
+def test_rescan_keeps_alt_text_for_unchanged_video(out_dir, tmp_path, stub_image_engine, monkeypatch):
+    photo, video = tmp_path / "photo.jpg", tmp_path / "video.mp4"
+    Image.new("RGB", (1600, 1200), "red").save(photo)
+    video.write_bytes(b"synthetic video")
+    original_probe, original_scan = pipeline.probe.probe, pipeline._Media.scan
+
+    def probe(path, input_id):
+        if path.suffix == ".mp4":
+            return pipeline.probe.InputInfo(input_id, path, "video", pipeline.probe.sha256_file(path), 1920, 1080, 1.0, 30.0)
+        return original_probe(path, input_id)
+
+    def scan(media, info):
+        if info.kind == "video":
+            return SimpleNamespace(render=SimpleNamespace(plan_video=lambda *args: None)), SimpleNamespace(tracks=[], scenes=[])
+        return original_scan(media, info)
+
+    monkeypatch.setattr(pipeline.probe, "probe", probe)
+    monkeypatch.setattr(pipeline._Media, "scan", scan)
+    job = call(tools.scan, inputs=[str(photo), str(video)], platforms=["x"])["job"]
+    call(tools.write, job=job, alt_text={"x_image": "A red image.", "x_video": "A moving scene."})
+    job_dir = out_dir / job
+    Image.new("RGB", (1600, 1200), "blue").save(photo)
+    call(tools.scan, job=job, inputs=[str(photo), str(video)], platforms=["x"])
+
+    manifest = json.loads((job_dir / "manifest.json").read_text())
+    assert manifest["alt_text"] == {"x_video": "A moving scene."}
+    assert (job_dir / "ready/x/alt.txt").read_text() == "x_video:\nA moving scene.\n"
+
+
 def test_rescan_same_input_reconciles_targets_and_keeps_text_files(out_dir, tmp_path, stub_image_engine):
     photo = tmp_path / "a.jpg"
     Image.new("RGB", (1600, 1200), "orange").save(photo)
