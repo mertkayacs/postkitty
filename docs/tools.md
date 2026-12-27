@@ -221,6 +221,6 @@ plugins:
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `output_dir` | string | empty | Where job folders are written. Empty means `./postkitty` in the session's working folder. A relative path is taken from that folder. |
+| `output_dir` | string | empty | Where job folders are written. This setting wins. When it is empty, the `POSTKITTY_OUTPUT_DIR` environment variable is used, and when that is not set either, `./postkitty`. An absolute path is used as it is. A relative path, from the setting or the variable, starts at the session's working folder. |
 | `default_platforms` | list | empty | Platforms to make when a request names none. Empty means every platform that fits the input. |
 | `loudness_lufs` | number | `-14` | Integrated loudness target for video audio, in LUFS, from -70 to -5. |
