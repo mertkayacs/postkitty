@@ -2,6 +2,20 @@
 
 All notable changes to postkitty are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0](https://github.com/mertkayacs/postkitty/compare/v1.3.0...v1.4.0) (2026-12-27)
+
+
+### Features
+
+* **cli:** check a file against all its targets at once ([#101](https://github.com/mertkayacs/postkitty/issues/101)) ([a64f174](https://github.com/mertkayacs/postkitty/commit/a64f17404ff746cc59cc31adf08eb18d69f2406f))
+* **cli:** list recent jobs in the terminal ([#97](https://github.com/mertkayacs/postkitty/issues/97)) ([d2b4364](https://github.com/mertkayacs/postkitty/commit/d2b43642161fcf696661f6b9324bc6bcd45c1a23))
+* **cli:** redo one target of a job from the terminal ([#100](https://github.com/mertkayacs/postkitty/issues/100)) ([9311de7](https://github.com/mertkayacs/postkitty/commit/9311de7586f83ecdf09e723567b18f193fb7b142))
+
+
+### Bug Fixes
+
+* **ci:** expect the outside files that pass since the published limits ([#98](https://github.com/mertkayacs/postkitty/issues/98)) ([d6b593d](https://github.com/mertkayacs/postkitty/commit/d6b593d96a6abf7d443091dcd1f3e2e642e594d7))
+
 ## [1.3.0](https://github.com/mertkayacs/postkitty/compare/v1.2.1...v1.3.0) (2026-12-27)
 
 
