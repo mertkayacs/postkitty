@@ -81,15 +81,17 @@ def test_cli_make_counts_the_text_as_given_and_exits_zero_when_everything_is_rea
     assert "linkedin text" in (out := capsys.readouterr().out) and "over by 1500 characters" in out
 
 
-def test_cli_make_reads_the_post_from_a_utf8_text_file(out_dir, tmp_path, capsys):
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
+def test_cli_make_reads_the_post_from_a_utf8_text_file(out_dir, tmp_path, capsys, encoding):
     post = "Héllo from the terminal 🐱"
     draft = tmp_path / "post.txt"
-    draft.write_text(post, encoding="utf-8")
-    assert cli.run(parse("make", "--text-file", str(draft), "--platforms", "x")) == 0
+    draft.write_text(post, encoding=encoding)
+    assert cli.run(parse("make", "--text-file", str(draft), "--platforms", "x,bluesky")) == 0
     out = capsys.readouterr().out
     assert "x text" in out and "ready/x/post.txt" in out
-    written = list(out_dir.glob("*/ready/x/post.txt"))
-    assert len(written) == 1 and post in written[0].read_text(encoding="utf-8")
+    written = list(out_dir.glob("*/ready/*/post.txt"))
+    assert {path.parent.name for path in written} == {"x", "bluesky"}
+    assert all(path.read_text(encoding="utf-8") == post + "\n" for path in written)
 
 
 def test_cli_make_reports_an_unreadable_text_file_without_a_traceback(out_dir, tmp_path, capsys):

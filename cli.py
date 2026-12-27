@@ -102,7 +102,7 @@ def _check(args: argparse.Namespace) -> int:
 
 
 def _make(args: argparse.Namespace) -> int:
-    text = Path(args.text_file).expanduser().read_text(encoding="utf-8") if args.text_file else (args.text or "")
+    text = Path(args.text_file).expanduser().read_text(encoding="utf-8-sig") if args.text_file else (args.text or "")
     wanted = [name.strip() for name in (args.platforms or "").split(",") if name.strip()]
     scan = pipeline.scan({"inputs": args.files, "text": text, "platforms": wanted})
     ready = True
