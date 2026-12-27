@@ -2,6 +2,13 @@
 
 All notable changes to postkitty are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1](https://github.com/mertkayacs/postkitty/compare/v1.2.0...v1.2.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **cli:** strip the BOM from terminal text files ([#86](https://github.com/mertkayacs/postkitty/issues/86)) ([adf048c](https://github.com/mertkayacs/postkitty/commit/adf048c65125b9942122c781ffd2966fe3b75ed9))
+
 ## [1.2.0](https://github.com/mertkayacs/postkitty/compare/v1.1.1...v1.2.0) (2026-12-26)
 
 
