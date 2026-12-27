@@ -249,7 +249,7 @@ hermes postkitty doctor
 
 postkitty has three settings. Change them on the plugin's settings page in Hermes, or under `plugins.entries.postkitty.settings` in `config.yaml`.
 
-- **`output_dir`**, empty by default: where job folders go. Empty means `./postkitty` in the session's working folder.
+- **`output_dir`**, empty by default: where job folders go. When it is empty, the `POSTKITTY_OUTPUT_DIR` environment variable is used, and when that is not set either, `./postkitty` in the session's working folder.
 - **`default_platforms`**, empty by default: the platforms to make when you name none. Empty means every platform that fits the input.
 - **`loudness_lufs`**, -14 by default: the loudness target for video audio, from -70 to -5.
 
