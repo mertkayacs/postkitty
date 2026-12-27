@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from math import gcd
 from pathlib import Path
 from typing import Any, Literal
 
@@ -125,7 +126,8 @@ def published_size_checks(
 
     checks = []
     aspect = width / height
-    for key in ("dimension_min", "dimension_max", "aspect_min", "aspect_max", "aspect_range", "aspect_options"):
+    aspect_keys = ("aspect_min", "aspect_max", "aspect_range", "aspect_options")
+    for key in ("dimension_min", "dimension_max", *aspect_keys):
         spec = target.limits.get(key)
         if spec is None:
             continue
@@ -148,6 +150,29 @@ def published_size_checks(
             failed = not any(abs(aspect - option) / option <= _ASPECT_TOLERANCE for option in map(_aspect, expected))
         message = f"The file is {width}x{height}. The {key.replace('_', ' ')} for {target.id} is {expected}."
         checks.append(_spec_check(f"{kind}.{key}", target.id, spec, measured, expected, message, failed))
+
+    # Side limits say which files fit. The render shape is only a hint.
+    if (
+        kind == "video"
+        and checks
+        and not any(key in target.limits for key in aspect_keys)
+        and target.width
+        and target.height
+        and abs(aspect - target.aspect) / target.aspect > _ASPECT_TOLERANCE
+    ):
+        divisor = gcd(target.width, target.height)
+        shape = f"{target.width // divisor}:{target.height // divisor}"
+        checks.append(
+            Check(
+                id="video.render_aspect",
+                target=target.id,
+                status="advisory",
+                hard=False,
+                measured={"width": width, "height": height},
+                expected=shape,
+                message=f"The video is {width}x{height}. postkitty makes {shape} videos for {target.id}.",
+            )
+        )
     return checks
 
 

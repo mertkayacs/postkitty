@@ -446,3 +446,37 @@ def test_outside_video_checks_both_dimensions_and_published_aspects(tmp_path, mo
     bounds = Target("video", 1080, 1920, {"dimension_min": spec, "dimension_max": Spec(4096)})
     failed = {c.id for c in check_video(result, bounds) if c.status == "fail"}
     assert failed == {"video.dimension_min", "video.dimension_max"}
+
+
+def test_outside_video_with_only_side_limits_gets_a_render_shape_hint(tmp_path, monkeypatch):
+    result, _ = _render(tmp_path)
+    result.external = True
+    target = Target("tiktok", 1080, 1920, {"dimension_min": Spec(360), "dimension_max": Spec(4096)})
+
+    for size in [(1280, 720), (1080, 1080)]:
+        monkeypatch.setattr("engine.video.checks._display_size", lambda video, size=size: size)
+        checks = check_video(result, target)
+        assert checks_mod.hard_pass(checks)
+        advisories = [check for check in checks if check.status == "advisory"]
+        assert len(advisories) == 1
+        note = advisories[0]
+        assert note.hard is False
+        assert f"{size[0]}x{size[1]}" in note.message
+        assert "9:16" in note.message
+
+    for size in [(720, 1280), (1080, 1920)]:
+        monkeypatch.setattr("engine.video.checks._display_size", lambda video, size=size: size)
+        checks = check_video(result, target)
+        assert checks_mod.hard_pass(checks)
+        assert not any(check.status == "advisory" for check in checks)
+
+    # A published aspect check already tells the user which shapes fit.
+    monkeypatch.setattr("engine.video.checks._display_size", lambda video: (1280, 720))
+    for key, value in (("aspect_max", 2.0), ("aspect_options", ["16:9"])):
+        limited = Target("video", 1080, 1920, {**target.limits, key: Spec(value)})
+        assert not any(check.status == "advisory" for check in check_video(result, limited))
+
+    result.external = False
+    checks = check_video(result, target)
+    assert not checks_mod.hard_pass(checks)
+    assert not any(check.status == "advisory" for check in checks)
