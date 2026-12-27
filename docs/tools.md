@@ -196,8 +196,16 @@ Options of `make`:
 | `--layout NAME` | One layout for every target: `crop`, `split`, `speaker`, `seam`, `pad` or `auto`. |
 | `--focus VALUE` | `auto`, `person:N`, `left`, `center`, `right` or `x:0.0` to `x:1.0`. |
 | `--captions FILE` | An `.srt` or `.vtt` file to burn into every video target. |
+| `--trim START END` | The part of the clip to keep, in seconds. Video only. |
+| `--cover-at SECONDS` | The time of the cover frame, in seconds of the original clip. With `--trim`, it must be inside the trim. Video only. |
 | `--out DIR` | The folder for the job. Without it, the `output_dir` setting. |
 | `--no-split-threads` | Do not split X, Threads or Bluesky text over the limit into a numbered thread. Without it, long text is split into `thread.txt`. |
+
+For example, to keep seconds 2 to 8 of a clip and take the cover frame at second 3:
+
+```sh
+hermes postkitty make clip.mp4 --platforms tiktok --trim 2 8 --cover-at 3
+```
 
 `check` takes `--target ID`, a target id or a platform name. Without it, a file that fits one target is checked against that one. Otherwise the command lists the targets to choose from and exits with `2`.
 

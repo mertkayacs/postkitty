@@ -46,6 +46,10 @@ def setup(subparser: argparse.ArgumentParser) -> None:
         parser.add_argument("--layout", choices=pipeline.LAYOUTS, help=f"One layout for {targets}")
         parser.add_argument("--focus", help="auto, person:N, left, center, right or x:0.0-1.0")
     make.add_argument("--captions", help="An .srt or .vtt file to burn into every video target")
+    make.add_argument("--trim", nargs=2, type=float, metavar=("START", "END"),
+                      help="The part of the video to keep, in seconds, for every video target")
+    make.add_argument("--cover-at", type=float, metavar="SECONDS",
+                      help="The time of the cover frame in every video target, inside the trim")
     redo.add_argument("--captions", help="An .srt or .vtt file to burn into a video target, or none to take them off")
     for parser in (setup_check, listing, check, make):
         parser.add_argument("--json", action="store_true", help="Print the result as one JSON object")
@@ -148,17 +152,26 @@ def _make(args: argparse.Namespace) -> int:
     planned = {plan["input"] for plan in scan["plan"]}
     override = {key: value for key in ("layout", "focus") if (value := getattr(args, key))}
     videos = {entry["id"] for entry in scan["inputs"] if entry["kind"] == "video"}
-    if args.captions and not videos & planned:
-        note = "--captions was not used, because captions apply to video targets only"
-        if args.json:
-            scan["notes"].append(note)
-        else:
-            print(f"note: {note}")
+    video_only = {"captions": args.captions} if args.captions else {}
+    if args.trim is not None:
+        video_only["trim"] = args.trim
+    if args.cover_at is not None:  # 0 is a valid time
+        video_only["cover_at"] = args.cover_at
+    if not videos & planned:
+        reasons = {"captions": "--captions was not used, because captions apply",
+                   "trim": "--trim was not used, because a trim applies",
+                   "cover_at": "--cover-at was not used, because a cover time applies"}
+        for key in video_only:
+            note = f"{reasons[key]} to video targets only"
+            if args.json:
+                scan["notes"].append(note)
+            else:
+                print(f"note: {note}")
     overrides = {}
     for plan in scan["plan"]:
-        captions = {"captions": args.captions} if args.captions and plan["input"] in videos else {}
-        if override or captions:
-            overrides[plan["id"]] = {**override, **captions}
+        extra = video_only if plan["input"] in videos else {}
+        if override or extra:
+            overrides[plan["id"]] = {**override, **extra}
     made = pipeline.make({"job": scan["job"], "overrides": overrides})
     for row in made["targets"]:
         if not args.json:

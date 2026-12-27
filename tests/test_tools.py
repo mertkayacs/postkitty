@@ -937,6 +937,16 @@ def test_numbers_sent_as_strings_are_read_as_numbers(out_dir, text_job):
     assert "cover_at must be" in call(tools.redo, job=text_job, target="x_image", cover_at="soon")["error"]
 
 
+def test_a_cover_time_outside_the_given_trim_is_an_argument_error():
+    from postkitty.engine.pipeline import _override
+
+    for cover_at in (1.9, 8.1):
+        with pytest.raises(ValueError, match="outside the trim"):
+            _override({"trim": [2, 8], "cover_at": cover_at})
+    for cover_at in (2, 8):
+        assert _override({"trim": [2, 8], "cover_at": cover_at})["cover_at"] == cover_at
+
+
 def test_write_with_nothing_to_write_is_an_error(out_dir, text_job):
     assert "give at least one of drafts" in call(tools.write, job=text_job)["error"]
 

@@ -879,6 +879,9 @@ def _override(args: dict) -> dict:
         cover_at = _number(out["cover_at"])
         if cover_at is None or cover_at < 0:
             raise ValueError(f"cover_at must be a time in seconds, got {out['cover_at']!r}")
+        if "trim" in out and not out["trim"][0] <= cover_at <= out["trim"][1]:
+            start, end = out["trim"]
+            raise ValueError(f"cover_at {cover_at:g} s is outside the trim ({start:g} s to {end:g} s)")
         out["cover_at"] = cover_at
     return out
 

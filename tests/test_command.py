@@ -213,6 +213,57 @@ def test_cli_make_notes_captions_that_no_target_uses(out_dir, tmp_path, capsys, 
     assert "note: --captions" not in capsys.readouterr().out
 
 
+@pytest.mark.parametrize(("options", "expected"), [
+    (("--trim", "2", "8", "--cover-at", "3"), {"trim": [2, 8], "cover_at": 3}),
+    (("--cover-at", "0"), {"cover_at": 0}),
+])
+def test_cli_make_gives_trim_and_cover_to_every_video_target_only(out_dir, monkeypatch, options, expected):
+    from postkitty.engine import pipeline
+
+    scanned = {"job": "j", "job_dir": "/jobs/j", "notes": [], "fit": {},
+               "inputs": [{"id": "in1", "kind": "image"}, {"id": "in2", "kind": "video"}],
+               "plan": [{"id": "x_image", "input": "in1"}, {"id": "tiktok", "input": "in2"},
+                        {"id": "x_video", "input": "in2"}]}
+    seen = {}
+    monkeypatch.setattr(pipeline, "scan", lambda args: scanned)
+    monkeypatch.setattr(pipeline, "make", lambda args: seen.update(args) or {"targets": []})
+    assert cli.run(parse("make", "a.jpg", "b.mp4", *options)) == 0
+    assert seen["overrides"] == {"tiktok": expected, "x_video": expected}
+
+
+@pytest.mark.parametrize(("options", "message"), [
+    (("--trim", "8", "2"), "trim must be"),
+    (("--cover-at", "-1"), "cover_at must be"),
+    (("--trim", "2", "8", "--cover-at", "9"), "outside the trim"),
+])
+def test_cli_make_refuses_bad_trim_and_cover_times_before_rendering(out_dir, capsys, monkeypatch, options, message):
+    from postkitty.engine import pipeline
+
+    job = jobs.create_job(out_dir, ["clip.mp4"])
+    plan = [{"id": "tiktok", "input": "in1"}]
+    jobs.write_json(job.work / "scan.json", {"targets": plan})
+    scanned = {"job": job.id, "job_dir": str(job.root), "notes": [], "fit": {},
+               "inputs": [{"id": "in1", "kind": "video"}], "plan": plan}
+    builds = []
+    monkeypatch.setattr(pipeline, "scan", lambda args: scanned)
+    monkeypatch.setattr(pipeline, "_build", lambda *args: builds.append(args) or {"targets": []})
+    assert cli.run(parse("make", "clip.mp4", *options)) == 2
+    assert message in capsys.readouterr().err
+    assert not builds, "nothing may render when a time is rejected"
+
+
+def test_cli_make_notes_trim_and_cover_that_no_target_uses(out_dir, tmp_path, capsys, stub_image_engine):
+    options = ("make", str(wide_photo(tmp_path)), "--platforms", "x", "--trim", "2", "8", "--cover-at", "0")
+    expected = ["--trim was not used, because a trim applies to video targets only",
+                "--cover-at was not used, because a cover time applies to video targets only"]
+    assert cli.run(parse(*options)) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert [line for line in lines if "was not used" in line] == [f"note: {note}" for note in expected]
+    assert cli.run(parse(*options, "--json")) == 0
+    notes = json.loads(capsys.readouterr().out)["notes"]
+    assert [note for note in notes if "was not used" in note] == expected
+
+
 def test_slash_check_keeps_the_backslashes_of_a_windows_path(out_dir):
     reply = command.handle(r"check C:\Users\me\clip.mp4 tiktok")
     assert r"C:\Users\me\clip.mp4" in reply
