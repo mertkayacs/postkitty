@@ -14,6 +14,8 @@ from typing import Any, Literal
 
 _IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".heic", ".avif"}
 _VIDEO_SUFFIXES = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi", ".mts", ".m2ts"}
+_SUPPORTED_IMAGE_FORMATS = "JPEG, PNG, WebP, GIF, BMP, TIFF, HEIC and AVIF"
+_SUPPORTED_VIDEO_FORMATS = "MP4, MOV, M4V, WebM, MKV, AVI, MTS and M2TS"
 _ALPHA_PIX_FMTS = {"rgba", "argb", "abgr", "bgra", "ya8", "ya16le", "ya16be"}
 _INSTALL_HINT = "Install ffmpeg (which provides ffprobe) and retry."
 _WINDOWS = os.name == "nt"
@@ -276,6 +278,6 @@ def probe(path: Path, input_id: str) -> InputInfo:
     if suffix in _IMAGE_SUFFIXES:
         return _image_info(path, input_id, sha)
     raise ProbeError(
-        f"unsupported input type {suffix or '(no extension)'}; use a JPEG, PNG, WebP or GIF image "
-        "or an MP4, MOV, WebM video."
+        f"unsupported input type {suffix or '(no extension)'}; use one of these photo formats: "
+        f"{_SUPPORTED_IMAGE_FORMATS}; or one of these video formats: {_SUPPORTED_VIDEO_FORMATS}."
     )
