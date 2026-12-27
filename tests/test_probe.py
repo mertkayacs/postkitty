@@ -40,8 +40,14 @@ def test_missing_and_unsupported(tmp_path):
         probe.probe(tmp_path / "nope.jpg", "in1")
     odd = tmp_path / "doc.pdf"
     odd.write_bytes(b"%PDF")
-    with pytest.raises(probe.ProbeError, match="unsupported"):
+    with pytest.raises(probe.ProbeError, match="unsupported") as exc_info:
         probe.probe(odd, "in1")
+    message = str(exc_info.value)
+    for format_name in ("JPEG", "PNG", "WebP", "GIF", "BMP", "TIFF", "HEIC", "AVIF"):
+        assert format_name in message
+    for format_name in ("MP4", "MOV", "M4V", "WebM", "MKV", "AVI", "MTS", "M2TS"):
+        assert format_name in message
+    assert ".pdf" in message
 
 
 def test_unreadable_heic_tells_the_user_what_to_do(tmp_path):
