@@ -2,6 +2,28 @@
 
 All notable changes to postkitty are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0](https://github.com/mertkayacs/postkitty/compare/v1.2.1...v1.3.0) (2026-12-27)
+
+
+### Features
+
+* **cli:** add --no-split-threads to make ([#93](https://github.com/mertkayacs/postkitty/issues/93)) ([27a8a4a](https://github.com/mertkayacs/postkitty/commit/27a8a4a4e0aa3cab8667f8d45a2dd53b61e972ff))
+
+
+### Bug Fixes
+
+* **board:** give open links and copy buttons distinct names ([#89](https://github.com/mertkayacs/postkitty/issues/89)) ([99b53d9](https://github.com/mertkayacs/postkitty/commit/99b53d983d34f7149ceef49914ca2d8b370316cb))
+* **board:** link thread.txt from thread cards ([#92](https://github.com/mertkayacs/postkitty/issues/92)) ([fe04297](https://github.com/mertkayacs/postkitty/commit/fe042977d485e49ccabbb8d3c7323e38b41a870c))
+* **board:** refresh the review board after a write ([#79](https://github.com/mertkayacs/postkitty/issues/79)) ([abadbc5](https://github.com/mertkayacs/postkitty/commit/abadbc545fd0070f1e90a4289e6c534e09fd7337))
+* **checks:** use published size limits for outside files ([#80](https://github.com/mertkayacs/postkitty/issues/80)) ([8e664af](https://github.com/mertkayacs/postkitty/commit/8e664af7bde5feebede01219bf0c0d4ee8c44bf3))
+* **probe:** name every accepted format in unsupported input errors ([#90](https://github.com/mertkayacs/postkitty/issues/90)) ([bb8016e](https://github.com/mertkayacs/postkitty/commit/bb8016ef604fe19359c0293e012b02c5dbf8e250))
+* **scan:** remove targets a rescan no longer plans ([#91](https://github.com/mertkayacs/postkitty/issues/91)) ([27f7f3d](https://github.com/mertkayacs/postkitty/commit/27f7f3d0227807420c10e36e14f198dbb9ffe91e))
+
+
+### Documentation
+
+* **readme:** clarify Hermes version for catalog install ([#94](https://github.com/mertkayacs/postkitty/issues/94)) ([47be972](https://github.com/mertkayacs/postkitty/commit/47be97200d45f07ba9d01f1bd5bffb08db33a755))
+
 ## [1.2.1](https://github.com/mertkayacs/postkitty/compare/v1.2.0...v1.2.1) (2026-12-27)
 
 
