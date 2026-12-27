@@ -174,3 +174,9 @@ def test_every_schema_parameter_is_described_and_every_required_one_exists():
         assert set(schema["parameters"].get("required", [])) <= set(properties), name
         for key, prop in properties.items():
             assert prop.get("description"), (name, key)
+
+
+def test_readme_docs_hermes_install_version_requirements():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "hermes plugins install mertkayacs/postkitty" in readme
+    assert "0.22.7 through 0.23.0" in readme

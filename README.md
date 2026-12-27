@@ -59,8 +59,16 @@ The words come from the model your Hermes uses: the rewritten drafts, the advice
 
 ## Install
 
+Installing by catalog name needs Hermes 0.23.1 or newer.
+
 ```sh
 hermes plugins install postkitty
+```
+
+For Hermes 0.22.7 through 0.23.0, use the repository shorthand:
+
+```sh
+hermes plugins install mertkayacs/postkitty
 ```
 
 Answer yes when Hermes asks to install the Python packages and to turn the plugin on. Then open a new chat, because Hermes loads a plugin's tools when a chat starts.
