@@ -579,6 +579,8 @@ def fit(platform: str, draft: str | list[str], split_threads: bool = True) -> Co
     notes: list[str] = []
     split = unsplittable = False
     if isinstance(draft, list):
+        if platform not in THREAD_PLATFORMS:
+            raise ValueError(f"{platform} does not support threads; give the draft as a single string")
         parts = [str(part) for part in draft]
         if not parts:
             parts = [""]

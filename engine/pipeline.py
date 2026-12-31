@@ -720,6 +720,8 @@ def _platform_drafts(drafts: dict) -> tuple[dict[str, Any], dict[str, list[str]]
             raise ValueError(f"draft for {raw!r} must be a non-empty string, or a list of non-empty strings for a thread")
         is_platform = name in platform_names
         platform = name if is_platform else platforms.platform_for_target(name)
+        if isinstance(draft, list) and platform not in copyfit.THREAD_PLATFORMS:
+            raise ValueError(f"{platform} does not support threads; give the draft as a single string")
         priority = int(is_platform)
         previous = chosen.get(platform)
         if previous and priority != previous[0]:

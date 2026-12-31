@@ -415,6 +415,34 @@ def test_copy_rejects_empty_and_non_string_drafts(out_dir, text_job):
     assert call(tools.write, job=text_job, drafts={"x": ["first", "second"]})["platforms"]["x"]["ok"]
 
 
+def test_thread_list_rejected_for_platforms_without_thread_support(out_dir, text_job):
+    for platform in ("instagram", "linkedin", "tiktok", "youtube", "facebook"):
+        out = call(tools.write, job=text_job, drafts={platform: ["part one", "part two"]})
+        assert "error" in out, (platform, out)
+        assert platform in out["error"]
+        assert "thread" in out["error"].lower()
+        assert "single string" in out["error"].lower()
+
+
+def test_thread_list_accepted_for_thread_platforms(text_job):
+    drafts = {"x": ["first", "second"], "threads": ["one", "two"], "bluesky": ["alpha", "beta"]}
+    out = call(tools.write, job=text_job, drafts=drafts)
+    for platform, parts in drafts.items():
+        assert out["platforms"][platform]["ok"] is True
+        assert [p["text"] for p in out["platforms"][platform]["parts"]] == parts
+
+
+def test_rejected_thread_list_does_not_remove_existing_copy(out_dir, text_job):
+    call(tools.write, job=text_job, drafts={"instagram": "keep me", "x": LONG_X})
+    assert (out_dir / text_job / "ready/instagram/post.txt").read_text().strip() == "keep me"
+    assert (out_dir / text_job / "ready/x/thread.txt").exists()
+
+    out = call(tools.write, job=text_job, drafts={"instagram": ["nope", "nope"]})
+    assert "error" in out
+    assert (out_dir / text_job / "ready/instagram/post.txt").read_text().strip() == "keep me"
+    assert (out_dir / text_job / "ready/x/thread.txt").exists()
+
+
 def test_alt_text_file_name_matching_two_targets_is_ambiguous(out_dir, tmp_path, stub_image_engine):
     photo = tmp_path / "me.jpg"
     Image.new("RGB", (1600, 1200), "orange").save(photo)
