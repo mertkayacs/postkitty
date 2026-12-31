@@ -2,6 +2,29 @@
 
 All notable changes to postkitty are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0](https://github.com/mertkayacs/postkitty/compare/v1.4.0...v1.5.0) (2026-12-31)
+
+
+### Features
+
+* **board:** filter target cards by status and platform ([#113](https://github.com/mertkayacs/postkitty/issues/113)) ([0d9706a](https://github.com/mertkayacs/postkitty/commit/0d9706a4edebdf1ce96e161f16e82a7b7de85795)), closes [#44](https://github.com/mertkayacs/postkitty/issues/44)
+* **cli:** add hermes postkitty fit preview command ([#112](https://github.com/mertkayacs/postkitty/issues/112)) ([033ac70](https://github.com/mertkayacs/postkitty/commit/033ac70920fdd09a213fa793749e31d64c0e2ca5)), closes [#31](https://github.com/mertkayacs/postkitty/issues/31)
+* **cli:** add trim and cover options to make ([#110](https://github.com/mertkayacs/postkitty/issues/110)) ([98ea1f0](https://github.com/mertkayacs/postkitty/commit/98ea1f0024b86419fd362393a45996e5d0d0f6f7)), closes [#30](https://github.com/mertkayacs/postkitty/issues/30)
+
+
+### Bug Fixes
+
+* reject thread list drafts for platforms without thread support ([#114](https://github.com/mertkayacs/postkitty/issues/114)) ([7cc9df6](https://github.com/mertkayacs/postkitty/commit/7cc9df6ea3d096408a003a853aaa53d4c9782637))
+* **scan:** clear alt text for replaced inputs ([#107](https://github.com/mertkayacs/postkitty/issues/107)) ([4884dac](https://github.com/mertkayacs/postkitty/commit/4884dac5e0a239b1830f7880875434833e9f3dd0)), closes [#104](https://github.com/mertkayacs/postkitty/issues/104)
+* show the kept file after a failed redo ([#108](https://github.com/mertkayacs/postkitty/issues/108)) ([6e53721](https://github.com/mertkayacs/postkitty/commit/6e53721954949bda8e02352b9cdeaff1262cbb00)), closes [#105](https://github.com/mertkayacs/postkitty/issues/105)
+* **video:** flag a different render shape for outside clips ([#102](https://github.com/mertkayacs/postkitty/issues/102)) ([2646060](https://github.com/mertkayacs/postkitty/commit/264606087cb6348c174a4c4edc246feda76fdcc2)), closes [#96](https://github.com/mertkayacs/postkitty/issues/96)
+
+
+### Documentation
+
+* **platforms:** note official pages checked for Facebook text limit ([#111](https://github.com/mertkayacs/postkitty/issues/111)) ([6f3ad92](https://github.com/mertkayacs/postkitty/commit/6f3ad92d7119ff2768a4cb3124afe954318c3dc3)), closes [#10](https://github.com/mertkayacs/postkitty/issues/10)
+* **tools:** document the output folder fallback ([#109](https://github.com/mertkayacs/postkitty/issues/109)) ([4a65e3e](https://github.com/mertkayacs/postkitty/commit/4a65e3e42c9fadb4846df801770c730586ba66c3)), closes [#106](https://github.com/mertkayacs/postkitty/issues/106)
+
 ## [1.4.0](https://github.com/mertkayacs/postkitty/compare/v1.3.0...v1.4.0) (2026-12-27)
 
 
